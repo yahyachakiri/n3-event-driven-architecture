@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: n3-postgres
+    environment:
+      POSTGRES_DB: accounts_db
+      POSTGRES_USER: accounts
+      POSTGRES_PASSWORD: accounts
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: n3-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+  axonserver:
+    image: axoniq/axonserver:2025.2.15
+    container_name: n3-axonserver
+    environment:
+      AXONIQ_AXONSERVER_NAME: axonserver
+      AXONIQ_AXONSERVER_HOSTNAME: localhost
+      AXONIQ_AXONSERVER_STANDALONE: "TRUE"
+      AXONIQ_AXONSERVER_DEVMODE_ENABLED: "TRUE"
+    ports:
+      - "8024:8024"
+      - "8124:8124"
+    volumes:
+      - axon_data:/axonserver/data
+      - axon_events:/axonserver/events
+
+volumes:
+  postgres_data:
+  axon_data:
+  axon_events:
